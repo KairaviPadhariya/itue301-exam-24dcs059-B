@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
-  name: String,
-  email: { type: String, lowercase: true },
-  password: { type: String, select: false },
-  phone: String,
-  role: { type: String, default: 'patient' },
+  name:     { type: String, required: [true, 'Name is required'], trim: true },
+  email:    { type: String, required: [true, 'Email is required'], unique: true, lowercase: true, trim: true },
+  password: { type: String, required: [true, 'Password is required'], select: false },
+  phone:    { type: String, required: [true, 'Phone is required'], match: [/^\d{10}$/, 'Phone must be a 10-digit number'] },
+  role:     { type: String, enum: ['patient', 'doctor', 'admin'], default: 'patient' },
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
