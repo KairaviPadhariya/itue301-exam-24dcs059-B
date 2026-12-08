@@ -6,6 +6,7 @@ const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
 const asyncHandler = require('../utils/asyncHandler');
 const computeFee = require('../utils/fee');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const router = express.Router();
 const FLOW = ['booked', 'checked-in', 'in-consultation', 'completed'];
@@ -34,6 +35,14 @@ router.post('/', authGuard, authorize('patient'), validateAppointment, asyncHand
     timeSlot,
     visitType,
     fee: computeFee(doctor.consultationFee, visitType),
+  });
+
+  // fire-and-forget: emit() returns immediately, listener runs async (201 not delayed)
+  appointmentEvents.emit('appointment-booked', {
+    appointmentNo,
+    doctorName: doctor.name,
+    date: appointment.date,
+    timeSlot,
   });
 
   res.status(201).json({ success: true, message: 'Appointment booked', appointmentNo, appointment });

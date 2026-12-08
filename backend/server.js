@@ -5,8 +5,11 @@ const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
+require('./listeners/reminderListener'); // register listener once
+
 const app = express();
-app.use(cors());
+// Let the browser read the custom doctor-cache status header cross-origin.
+app.use(cors({ exposedHeaders: ['X-Cache'] }));
 app.use(express.json());
 app.use(requestLogger); // global
 
